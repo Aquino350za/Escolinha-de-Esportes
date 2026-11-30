@@ -5,11 +5,11 @@ class Mensalidade {
   final int idMensalidade;
   double valor;
   String dataVencimento;
-  String? dataPagamento; 
+  String? dataPagamento;
   double desconto;
-  Aluno? aluno; 
-  Plano? plano; 
-  String _status = 'Pendente'; 
+  Aluno? aluno;
+  Plano? plano;
+  String _status = 'Pendente';
 
   Mensalidade({
     required this.idMensalidade,
@@ -19,7 +19,10 @@ class Mensalidade {
     this.desconto = 0.0,
     this.aluno,
     this.plano,
-  });
+    String status = 'Pendente',
+  }) {
+    _status = status;
+  }
 
   String get status => _status;
 
@@ -35,6 +38,30 @@ class Mensalidade {
   void registrarPagamento(String data) {
     dataPagamento = data;
     _status = 'Pago';
+  }
+
+  Map<String, dynamic> toMap() {
+    return {
+      'idMensalidade': idMensalidade,
+      'valor': valor,
+      'dataVencimento': dataVencimento,
+      'dataPagamento': dataPagamento,
+      'desconto': desconto,
+      'status': _status,
+      'plano': plano?.toMap(),
+    };
+  }
+
+  factory Mensalidade.fromMap(Map<String, dynamic> mapa) {
+    return Mensalidade(
+      idMensalidade: mapa['idMensalidade'],
+      valor: (mapa['valor'] as num).toDouble(),
+      dataVencimento: mapa['dataVencimento'],
+      dataPagamento: mapa['dataPagamento'],
+      desconto: (mapa['desconto'] as num).toDouble(),
+      status: mapa['status'] ?? 'Pendente',
+      plano: mapa['plano'] != null ? Plano.fromMap(mapa['plano']) : null,
+    );
   }
 
   @override

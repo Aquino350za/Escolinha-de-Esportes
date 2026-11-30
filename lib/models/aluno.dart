@@ -9,9 +9,9 @@ class Aluno {
   String telefone;
   String responsavel;
   String cpfResponsavel;
-  Professor? professor; 
-  Plano? plano; 
-  final List<Mensalidade> _mensalidades = []; 
+  Professor? professor;
+  Plano? plano;
+  final List<Mensalidade> _mensalidades = [];
 
   Aluno({
     required this.idAluno,
@@ -36,6 +36,50 @@ class Aluno {
     professor?.removerAluno(this);
     professor = novoProfessor;
     novoProfessor?.adicionarAluno(this);
+  }
+
+  Map<String, dynamic> toMap() {
+    final List listaMensalidades = [];
+    for (final m in _mensalidades) {
+      listaMensalidades.add(m.toMap());
+    }
+
+    return {
+      'idAluno': idAluno,
+      'nome': nome,
+      'dataNascimento': dataNascimento,
+      'telefone': telefone,
+      'responsavel': responsavel,
+      'cpfResponsavel': cpfResponsavel,
+      'professor': professor?.toMap(),
+      'plano': plano?.toMap(),
+      'mensalidades': listaMensalidades,
+    };
+  }
+
+  factory Aluno.fromMap(Map<String, dynamic> mapa) {
+    final aluno = Aluno(
+      idAluno: mapa['idAluno'],
+      nome: mapa['nome'],
+      dataNascimento: mapa['dataNascimento'],
+      telefone: mapa['telefone'],
+      responsavel: mapa['responsavel'],
+      cpfResponsavel: mapa['cpfResponsavel'],
+      professor: mapa['professor'] != null
+          ? Professor.fromMap(mapa['professor'])
+          : null,
+      plano: mapa['plano'] != null ? Plano.fromMap(mapa['plano']) : null,
+    );
+
+    if (mapa['mensalidades'] != null) {
+      for (final item in mapa['mensalidades']) {
+        final m = Mensalidade.fromMap(item);
+        m.aluno = aluno;
+        aluno.adicionarMensalidade(m);
+      }
+    }
+
+    return aluno;
   }
 
   @override

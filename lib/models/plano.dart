@@ -6,8 +6,8 @@ abstract class Plano {
   double valor;
   int duracaoMeses;
   int diaVencimento;
-  String? descricao; 
-  final List<Mensalidade> _mensalidadesGeradas = []; 
+  String? descricao;
+  final List<Mensalidade> _mensalidadesGeradas = [];
 
   Plano({
     required this.idPlano,
@@ -25,6 +25,42 @@ abstract class Plano {
   }
 
   double calcularValorFinal();
+
+  Map<String, dynamic> toMap();
+
+  factory Plano.fromMap(Map<String, dynamic> mapa) {
+    if (mapa['tipo'] == 'Mensal') {
+      return Mensal(
+        idPlano: mapa['idPlano'],
+        nome: mapa['nome'],
+        valor: (mapa['valor'] as num).toDouble(),
+        duracaoMeses: mapa['duracaoMeses'],
+        diaVencimento: mapa['diaVencimento'],
+        descricao: mapa['descricao'],
+        taxaAdesao: (mapa['taxaAdesao'] as num).toDouble(),
+      );
+    } else if (mapa['tipo'] == 'Trimestral') {
+      return Trimestral(
+        idPlano: mapa['idPlano'],
+        nome: mapa['nome'],
+        valor: (mapa['valor'] as num).toDouble(),
+        duracaoMeses: mapa['duracaoMeses'],
+        diaVencimento: mapa['diaVencimento'],
+        descricao: mapa['descricao'],
+        descontoTrimestral: (mapa['descontoTrimestral'] as num).toDouble(),
+      );
+    } else {
+      return Anual(
+        idPlano: mapa['idPlano'],
+        nome: mapa['nome'],
+        valor: (mapa['valor'] as num).toDouble(),
+        duracaoMeses: mapa['duracaoMeses'],
+        diaVencimento: mapa['diaVencimento'],
+        descricao: mapa['descricao'],
+        descontoAnual: (mapa['descontoAnual'] as num).toDouble(),
+      );
+    }
+  }
 
   @override
   String toString() {
@@ -52,6 +88,20 @@ class Mensal extends Plano {
   double calcularValorFinal() {
     return valor + taxaAdesao;
   }
+
+  @override
+  Map<String, dynamic> toMap() {
+    return {
+      'tipo': 'Mensal',
+      'idPlano': idPlano,
+      'nome': nome,
+      'valor': valor,
+      'duracaoMeses': duracaoMeses,
+      'diaVencimento': diaVencimento,
+      'descricao': descricao,
+      'taxaAdesao': taxaAdesao,
+    };
+  }
 }
 
 class Trimestral extends Plano {
@@ -71,6 +121,20 @@ class Trimestral extends Plano {
   double calcularValorFinal() {
     return valor * (1 - (descontoTrimestral / 100.0));
   }
+
+  @override
+  Map<String, dynamic> toMap() {
+    return {
+      'tipo': 'Trimestral',
+      'idPlano': idPlano,
+      'nome': nome,
+      'valor': valor,
+      'duracaoMeses': duracaoMeses,
+      'diaVencimento': diaVencimento,
+      'descricao': descricao,
+      'descontoTrimestral': descontoTrimestral,
+    };
+  }
 }
 
 class Anual extends Plano {
@@ -89,5 +153,19 @@ class Anual extends Plano {
   @override
   double calcularValorFinal() {
     return valor * (1 - (descontoAnual / 100.0));
+  }
+
+  @override
+  Map<String, dynamic> toMap() {
+    return {
+      'tipo': 'Anual',
+      'idPlano': idPlano,
+      'nome': nome,
+      'valor': valor,
+      'duracaoMeses': duracaoMeses,
+      'diaVencimento': diaVencimento,
+      'descricao': descricao,
+      'descontoAnual': descontoAnual,
+    };
   }
 }
